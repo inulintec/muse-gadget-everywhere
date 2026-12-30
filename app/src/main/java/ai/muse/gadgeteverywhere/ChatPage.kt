@@ -408,6 +408,10 @@ class ChatPage(private val activity: Activity) {
             buttons.add(Ui.secondaryButton(activity, activity.getString(R.string.chat_voice_cancel)).apply { tag = "chat_voice_cancel"; setOnClickListener { finishRecording(send = false) } })
         } else if (mic) {
             buttons.add(Ui.secondaryButton(activity, activity.getString(R.string.chat_call)).apply { tag = "chat_call"; setOnClickListener { activity.startActivity(Intent(activity, CallActivity::class.java)) } })
+            buttons.add(Ui.secondaryButton(activity, activity.getString(R.string.chat_conversation)).apply {
+                tag = "chat_conversation"; isEnabled = callFree()
+                setOnClickListener { activity.startActivity(Intent(activity, ConversationActivity::class.java)) }
+            })
             buttons.add(Ui.secondaryButton(activity, activity.getString(R.string.chat_dictate)).apply {
                 tag = "chat_dictate"; isEnabled = callFree(); setOnClickListener { dictate() }
             }.also { dictateButton = it })

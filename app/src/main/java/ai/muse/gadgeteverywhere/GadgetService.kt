@@ -53,6 +53,19 @@ class GadgetService : Service() {
         fun connectionChanged(state: String) { instance.get()?.setState(state) }
         const val ACTION_HANG_UP = "ai.muse.gadgeteverywhere.action.HANG_UP"
         const val ACTION_STOP_LISTENING = "ai.muse.gadgeteverywhere.action.STOP_LISTENING"
+        const val ACTION_END_CONVERSATION = "ai.muse.gadgeteverywhere.action.END_CONVERSATION"
+
+        /** Adds the microphone type and the conversation notification while conversation mode runs, and removes them after. */
+        fun conversationActive(active: Boolean) {
+            Handler(Looper.getMainLooper()).post {
+                instance.get()?.let {
+                    if (it.inConversation == active) return@let
+                    it.inConversation = active
+                    if (active) micRefused = false
+                    it.foreground()
+                }
+            }
+        }
 
         /** Adds the microphone type and the in-call notification while a call runs, and removes them after. */
         fun microphoneActive(active: Boolean) {
@@ -156,6 +169,7 @@ class GadgetService : Service() {
     private var state = "starting"
     private val playing = mutableSetOf<String>()
     private var inCall = false
+    private var inConversation = false
     private var wakeSign = WakeWord.Sign.OFF
     private var lastType = -1
     private val main = Handler(Looper.getMainLooper())
@@ -182,6 +196,7 @@ class GadgetService : Service() {
         when (intent?.action) {
             ACTION_HANG_UP -> { CallSession.hangUp(); return START_STICKY }
             ACTION_STOP_LISTENING -> { WakeWord.setEnabled(this, false); return START_STICKY }
+            ACTION_END_CONVERSATION -> { ConversationSession.end(); return START_STICKY }
         }
         if (bridge == null) {
             setState("stopping")
@@ -247,7 +262,7 @@ class GadgetService : Service() {
             if (Build.VERSION.SDK_INT >= 29) {
                 var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
                     if (playing.isEmpty()) 0 else ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                val needsMic = inCall || wakeSign != WakeWord.Sign.OFF
+                val needsMic = inCall || inConversation || wakeSign != WakeWord.Sign.OFF
                 if (Build.VERSION.SDK_INT >= 30 && needsMic && !micRefused) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
                 if (type == lastType) {
                     // Same type set: only the text changed. Asking again could be refused while in the background.
@@ -295,6 +310,14 @@ class GadgetService : Service() {
                 .addAction(button(R.string.call_hang_up, hang))
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setOngoing(true).build()
         }
+        if (inConversation) {
+            val open = PendingIntent.getActivity(this, 4, Intent(this, ConversationActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val end = command(5, ACTION_END_CONVERSATION)
+            // Swiped away (Android 14+) nothing would show that it listens, so that is the same as End.
+            return builder.setContentTitle(title).setContentText(getString(R.string.notif_conversation)).setContentIntent(open).setDeleteIntent(end)
+                .addAction(button(R.string.conversation_end, end))
+                .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setOngoing(true).build()
+        }
         builder.setContentTitle(title)
         if (wakeSign != WakeWord.Sign.OFF) {
             builder.setContentTitle(getString(if (wakeSign == WakeWord.Sign.LISTENING) R.string.wake_listening else R.string.wake_paused))
@@ -310,6 +333,7 @@ class GadgetService : Service() {
     private fun button(label: Int, intent: PendingIntent): Notification.Action =
         Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), getString(label), intent).build()
     override fun onDestroy() {
+        ConversationSession.end()
         CallSession.hangUp("service_stopped")
         IncomingCall.makeWay()
         WakeWord.serviceStopped(failed = destroyed || state == "error")

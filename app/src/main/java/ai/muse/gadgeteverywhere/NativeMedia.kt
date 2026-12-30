@@ -36,6 +36,8 @@ class NativeMedia(private val context: Context, private val emit: (String, JSONO
     private val main = Handler(Looper.getMainLooper())
     /** What to do once an engine that had to be started again is ready, or has failed. */
     @Volatile private var waiting: (() -> Unit)? = null
+    /** Conversation mode's queued clauses, by utterance id; each is called once, on the main thread. */
+    private val clauseCallbacks = mutableMapOf<String, () -> Unit>()
     private var silentChecks = 0
     /**
      * Hey Muse listens again once nothing is being said. This asks the engine and waits for no callback, so there is one way out
@@ -109,11 +111,13 @@ class NativeMedia(private val context: Context, private val emit: (String, JSONO
             }
             override fun onDone(id: String) {
                 if (id == speechJob) { speechState = "completed"; GadgetService.playbackActive(false, "speech") }
+                clauseDone(id)
                 emit("speech.completed", JSONObject().put("job_id", id))
             }
             @Deprecated("Deprecated in Android")
             override fun onError(id: String) {
                 if (id == speechJob) { speechState = "error"; GadgetService.playbackActive(false, "speech") }
+                clauseDone(id)
                 emit("speech.error", JSONObject().put("job_id", id))
             }
         })
@@ -224,8 +228,44 @@ class NativeMedia(private val context: Context, private val emit: (String, JSONO
         tts?.setSpeechRate(rate.toFloat())
         speechJob = job
         speechState = "queued"
+        clausesDropped()   // the flush below discards them; their waiters must not hang
         pauseWhileItSpeaks()   // before the first sound
         require(tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, job) == TextToSpeech.SUCCESS) { "TTS rejected the utterance" }
+    }
+
+    /**
+     * Conversation mode: say one clause after whatever is already queued, and call [onDone] on the
+     * main thread when it finishes or fails. False when the engine cannot take it; [onDone] is then
+     * not called. Unlike [speak] this never flushes the queue, so clauses play in order.
+     */
+    fun speakQueued(text: String, languageTag: String, onDone: () -> Unit): Boolean {
+        if (!speechReady || text.isBlank() || text.length > TextToSpeech.getMaxSpeechInputLength()) return false
+        val locale = Locale.forLanguageTag(languageTag)
+        if (!hasLanguage(locale)) return false
+        tts?.language = locale
+        tts?.setSpeechRate(1.0f)
+        val id = "clause-" + UUID.randomUUID().toString()
+        synchronized(clauseCallbacks) { clauseCallbacks[id] = onDone }
+        pauseWhileItSpeaks()   // before the first sound, as in say()
+        if (tts?.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
+            synchronized(clauseCallbacks) { clauseCallbacks.remove(id) }
+            return false
+        }
+        return true
+    }
+
+    /** One queued clause ended, one way or another: its waiter is told, once. */
+    private fun clauseDone(id: String) {
+        val callback = synchronized(clauseCallbacks) { clauseCallbacks.remove(id) } ?: return
+        main.post { callback() }
+    }
+
+    /** Every queued clause is dropped (a flush or a stop): their waiters are still told, so none waits for ever. */
+    private fun clausesDropped() {
+        val callbacks = synchronized(clauseCallbacks) {
+            val all = clauseCallbacks.values.toList(); clauseCallbacks.clear(); all
+        }
+        callbacks.forEach { callback -> main.post { callback() } }
     }
 
     fun speechStatus(): JSONObject = JSONObject().put("ready", speechReady).put("state", speechState)
@@ -234,6 +274,7 @@ class NativeMedia(private val context: Context, private val emit: (String, JSONO
 
     fun stopSpeech(): JSONObject {
         waiting = null
+        clausesDropped()
         tts?.stop()
         speechState = "stopped"
         GadgetService.playbackActive(false, "speech")
@@ -242,6 +283,7 @@ class NativeMedia(private val context: Context, private val emit: (String, JSONO
 
     fun close() {
         waiting = null
+        clausesDropped()
         speechJob = ""   // a first sound that comes now pauses nothing
         tts?.stop()
         tts?.shutdown()
