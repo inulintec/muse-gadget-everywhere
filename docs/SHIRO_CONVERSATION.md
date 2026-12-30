@@ -33,3 +33,5 @@ backchannel.
 - Endpoint thresholds against street noise; a very short utterance (under ~0.4 s of speech) is
   treated as noise.
 - Device TTS voice quality for Japanese; this is the phone's speech engine, not Muse's call voice.
+
+Build trigger: Actions enabled on the fork 2026-12-31.
