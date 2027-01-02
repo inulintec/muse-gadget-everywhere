@@ -80,6 +80,14 @@ class ConversationLogicTest {
         assertEquals(listOf("次の文です。"), two)
     }
 
+    @Test fun pauseAfterClauseFollowsPunctuation() {
+        assertEquals(250L, ClauseSplitter.pauseAfterMs("はい、聞こえています。"))
+        assertEquals(250L, ClauseSplitter.pauseAfterMs("本当ですか？"))
+        assertEquals(120L, ClauseSplitter.pauseAfterMs("あのですね、これは少し長い前置きのあとで、"))
+        assertEquals(0L, ClauseSplitter.pauseAfterMs("まだ途中"))
+        assertEquals(0L, ClauseSplitter.pauseAfterMs(""))
+    }
+
     @Test fun cleanForSpeechDropsMarkdown() {
         assertEquals(
             "詳しくは こちら を見てくださいね。",

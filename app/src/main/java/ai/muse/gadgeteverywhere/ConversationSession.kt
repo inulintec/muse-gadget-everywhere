@@ -314,7 +314,7 @@ object ConversationSession {
         val media = DeviceBridge.current?.media
         pendingClauses++
         state = State.SPEAKING
-        val queued = media?.speakQueued(spoken, Locale.getDefault().toLanguageTag()) {
+        val queued = media?.speakQueued(spoken, Locale.getDefault().toLanguageTag(), ClauseSplitter.pauseAfterMs(clause)) {
             if (gen == generation) { pendingClauses--; maybeResume(gen); changed() }
         } ?: false
         if (!queued) {

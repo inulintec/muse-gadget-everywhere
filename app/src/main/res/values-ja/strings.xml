@@ -472,6 +472,13 @@
     <string name="conversation_call_busy">通話中です。終わってから会話を始められます。</string>
     <string name="conversation_no_reply">返事が来ませんでした。もう一度聞いています。</string>
     <string name="conversation_no_speech">このスマホに読み上げの声がないため、返事は文字だけです。</string>
+    <string name="conversation_voice_title">声の設定</string>
+    <string name="conversation_voice_default">既定の声</string>
+    <string name="conversation_voice_unavailable">ガジェットサービスが接続できると、声の一覧が出ます。</string>
+    <string name="conversation_voice_rate">速さ %1$s</string>
+    <string name="conversation_voice_pitch">高さ %1$s</string>
+    <string name="conversation_voice_preview">試し聞き</string>
+    <string name="conversation_voice_preview_text">はい、そばにいますよ。今日はゆっくりお話ししましょうね。</string>
     <string name="notif_conversation">しろと会話中です。マイクがオンになっています。</string>
 
     <!-- CallActivity -->

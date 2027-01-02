@@ -617,6 +617,13 @@
     <string name="conversation_call_busy">A call is going on; conversation waits until it ends.</string>
     <string name="conversation_no_reply">No reply came; listening again.</string>
     <string name="conversation_no_speech">No speech voice on this phone, so replies are shown as text only.</string>
+    <string name="conversation_voice_title">Speaking voice</string>
+    <string name="conversation_voice_default">Default voice</string>
+    <string name="conversation_voice_unavailable">Voices appear once the gadget service is connected.</string>
+    <string name="conversation_voice_rate">Speed %1$s</string>
+    <string name="conversation_voice_pitch">Pitch %1$s</string>
+    <string name="conversation_voice_preview">Try this voice</string>
+    <string name="conversation_voice_preview_text">Hello, I am here beside you. Shall we talk slowly today?</string>
     <string name="notif_conversation">In a conversation with Muse. The microphone is on.</string>
     <!-- CallActivity: a voice or video call. The first half of the two-colour title; call_title_b follows, after
          a space (none where Chinese or Japanese is on both sides). -->

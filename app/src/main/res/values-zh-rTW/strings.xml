@@ -472,6 +472,13 @@
     <string name="conversation_call_busy">通話進行中；結束後才能開始對話。</string>
     <string name="conversation_no_reply">沒有收到回覆；正在重新聆聽。</string>
     <string name="conversation_no_speech">這支手機沒有朗讀語音，回覆只會以文字顯示。</string>
+    <string name="conversation_voice_title">說話聲音</string>
+    <string name="conversation_voice_default">預設聲音</string>
+    <string name="conversation_voice_unavailable">小工具服務連接後會顯示聲音清單。</string>
+    <string name="conversation_voice_rate">速度 %1$s</string>
+    <string name="conversation_voice_pitch">音高 %1$s</string>
+    <string name="conversation_voice_preview">試聽這個聲音</string>
+    <string name="conversation_voice_preview_text">你好，我在你身邊。今天慢慢聊，好嗎？</string>
     <string name="notif_conversation">正在與 Muse 對話。麥克風已開啟。</string>
 
     <!-- CallActivity -->

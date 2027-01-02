@@ -35,3 +35,11 @@ backchannel.
 - Device TTS voice quality for Japanese; this is the phone's speech engine, not Muse's call voice.
 
 Build trigger: Actions enabled on the fork 2026-12-31.
+
+## Voice settings (v2, 2027-01-02)
+
+On-device test succeeded: Muse herself replies, quickly. The device TTS voice sounded flat,
+like old reading software, so the conversation screen gained voice settings: pick from the
+engine's Japanese voices, speed and pitch sliders (defaults 0.92 / 0.95, a little slower and
+lower), and a try-it button. Settings persist in SharedPreferences. Clauses now rest after
+punctuation: 250 ms of silence after a sentence end, 120 ms after a comma clause.

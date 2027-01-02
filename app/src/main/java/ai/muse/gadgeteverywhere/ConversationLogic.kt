@@ -89,6 +89,20 @@ object ClauseSplitter {
     fun remainder(text: String, from: Int): String =
         if (from >= text.length) "" else text.substring(from).trim()
 
+    /**
+     * The breath after a clause: a sentence's end rests longer than a comma's, so the reading
+     * does not run flat from clause to clause. Anything else (a cut-off long clause, the tail
+     * of a reply) gets no added silence.
+     */
+    fun pauseAfterMs(clause: String): Long = when (clause.trimEnd().lastOrNull()) {
+        '。', '！', '？', '!', '?' -> SENTENCE_PAUSE_MS
+        '、', '，', ',' -> COMMA_PAUSE_MS
+        else -> 0L
+    }
+
+    const val SENTENCE_PAUSE_MS = 250L
+    const val COMMA_PAUSE_MS = 120L
+
     /** Reply text as speech: markdown marks and link targets would be read aloud, so they go. */
     fun cleanForSpeech(text: String): String = text
         .replace(Regex("""\[([^\]]+)]\([^)]*\)"""), "$1")

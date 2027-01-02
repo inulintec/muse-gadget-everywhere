@@ -7,7 +7,12 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.TextView
 import ai.muse.gadgeteverywhere.Ui.dp
 
@@ -21,6 +26,15 @@ class ConversationActivity : Activity() {
     private lateinit var subtitleLabel: TextView
     private lateinit var noteLabel: TextView
     private lateinit var toggle: Button
+    private lateinit var voicePicker: Spinner
+    private lateinit var voiceNote: TextView
+    private lateinit var rateLabel: TextView
+    private lateinit var pitchLabel: TextView
+    private lateinit var rateSlider: SeekBar
+    private lateinit var pitchSlider: SeekBar
+    /** Spinner entries: the first is the engine default (null), the rest are voice names. */
+    private var voiceNames: List<String?> = listOf(null)
+    private var loadingVoices = false
     private val observer: () -> Unit = { render() }
 
     override fun onCreate(state: Bundle?) {
@@ -52,9 +66,98 @@ class ConversationActivity : Activity() {
             setOnClickListener { if (ConversationSession.active) ConversationSession.end() else startWithPermissions() }
         }
         content.addView(toggle)
+        content.addView(Ui.sectionTitle(this, getString(R.string.conversation_voice_title)))
+        voicePicker = Spinner(this).apply {
+            tag = "conversation_voice_picker"
+            layoutParams = ViewGroup.LayoutParams(-1, -2)
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                    if (!loadingVoices) saveVoiceSettings()
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+        content.addView(voicePicker)
+        voiceNote = Ui.bodyText(this, 14f).apply {
+            tag = "conversation_voice_note"
+            setTextColor(getColor(R.color.ink_dim))
+        }
+        content.addView(voiceNote)
+        rateLabel = Ui.bodyText(this, 15f)
+        content.addView(rateLabel)
+        rateSlider = slider("conversation_rate_slider", VoiceSettings.rate(this),
+            VoiceSettings.MIN_RATE, VoiceSettings.MAX_RATE) { showVoiceValues(); saveVoiceSettings() }
+        content.addView(rateSlider)
+        pitchLabel = Ui.bodyText(this, 15f)
+        content.addView(pitchLabel)
+        pitchSlider = slider("conversation_pitch_slider", VoiceSettings.pitch(this),
+            VoiceSettings.MIN_PITCH, VoiceSettings.MAX_PITCH) { showVoiceValues(); saveVoiceSettings() }
+        content.addView(pitchSlider)
+        content.addView(Ui.secondaryButton(this, getString(R.string.conversation_voice_preview)).apply {
+            tag = "conversation_voice_preview"
+            setOnClickListener { previewVoice() }
+        })
+        showVoiceValues()
         setContentView(scroll)
         ConversationSession.observe(observer)
         render()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadVoices()
+    }
+
+    /** The engine lives in the gadget service, so the voice list appears once it is connected. */
+    private fun loadVoices() {
+        val names = DeviceBridge.current?.media?.japaneseVoiceNames().orEmpty()
+        voiceNames = listOf<String?>(null) + names
+        val labels = listOf(getString(R.string.conversation_voice_default)) + names
+        loadingVoices = true
+        voicePicker.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        val chosen = voiceNames.indexOf(VoiceSettings.voiceName(this))
+        voicePicker.setSelection(if (chosen >= 0) chosen else 0)
+        loadingVoices = false
+        voiceNote.text = if (names.isEmpty()) getString(R.string.conversation_voice_unavailable) else ""
+    }
+
+    private fun slider(tagName: String, value: Float, lo: Float, hi: Float, onChange: () -> Unit): SeekBar =
+        SeekBar(this).apply {
+            tag = tagName
+            max = ((hi - lo) * 100).toInt()
+            progress = ((value - lo) * 100).toInt()
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) { if (fromUser) onChange() }
+                override fun onStartTrackingTouch(bar: SeekBar?) {}
+                override fun onStopTrackingTouch(bar: SeekBar?) {}
+            })
+        }
+
+    private fun sliderValue(slider: SeekBar, min: Float): Float = min + slider.progress / 100f
+
+    private fun showVoiceValues() {
+        rateLabel.text = getString(R.string.conversation_voice_rate,
+            "%.2f".format(sliderValue(rateSlider, VoiceSettings.MIN_RATE)))
+        pitchLabel.text = getString(R.string.conversation_voice_pitch,
+            "%.2f".format(sliderValue(pitchSlider, VoiceSettings.MIN_PITCH)))
+    }
+
+    private fun saveVoiceSettings() {
+        VoiceSettings.save(this,
+            voiceNames.getOrNull(voicePicker.selectedItemPosition),
+            sliderValue(rateSlider, VoiceSettings.MIN_RATE),
+            sliderValue(pitchSlider, VoiceSettings.MIN_PITCH))
+    }
+
+    private fun previewVoice() {
+        saveVoiceSettings()
+        val spoken = DeviceBridge.current?.media?.speakPreview(
+            getString(R.string.conversation_voice_preview_text),
+            voiceNames.getOrNull(voicePicker.selectedItemPosition),
+            sliderValue(rateSlider, VoiceSettings.MIN_RATE),
+            sliderValue(pitchSlider, VoiceSettings.MIN_PITCH),
+        ) ?: false
+        if (!spoken) voiceNote.text = getString(R.string.conversation_voice_unavailable)
     }
 
     override fun onDestroy() {

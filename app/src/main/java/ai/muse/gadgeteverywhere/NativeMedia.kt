@@ -233,25 +233,69 @@ class NativeMedia(private val context: Context, private val emit: (String, JSONO
         require(tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, job) == TextToSpeech.SUCCESS) { "TTS rejected the utterance" }
     }
 
+    /** The engine's Japanese voices by name, for conversation mode's voice picker. Empty until ready. */
+    fun japaneseVoiceNames(): List<String> {
+        if (!speechReady) return emptyList()
+        return try {
+            tts?.voices.orEmpty()
+                .filter { it.locale.language == Locale.JAPANESE.language }
+                .map { it.name }
+                .distinct().sorted()
+        } catch (_: Exception) { emptyList() }
+    }
+
+    /** Put the chosen voice, pitch and rate on the engine; a missing voice falls back to the language default. */
+    private fun applyVoice(locale: Locale, voiceName: String?, rate: Float, pitch: Float) {
+        val engine = tts ?: return
+        val voice = voiceName?.let { name ->
+            try { engine.voices?.firstOrNull { it.name == name } } catch (_: Exception) { null }
+        }
+        if (voice != null) engine.voice = voice else engine.language = locale
+        engine.setSpeechRate(rate)
+        engine.setPitch(pitch)
+    }
+
     /**
-     * Conversation mode: say one clause after whatever is already queued, and call [onDone] on the
-     * main thread when it finishes or fails. False when the engine cannot take it; [onDone] is then
-     * not called. Unlike [speak] this never flushes the queue, so clauses play in order.
+     * Conversation mode: say one clause after whatever is already queued, rest [pauseAfterMs] of
+     * silence after it, and call [onDone] on the main thread when both finish or fail. False when
+     * the engine cannot take it; [onDone] is then not called. Unlike [speak] this never flushes
+     * the queue, so clauses play in order. Voice, pitch and rate come from [VoiceSettings].
      */
-    fun speakQueued(text: String, languageTag: String, onDone: () -> Unit): Boolean {
+    fun speakQueued(text: String, languageTag: String, pauseAfterMs: Long = 0, onDone: () -> Unit): Boolean {
         if (!speechReady || text.isBlank() || text.length > TextToSpeech.getMaxSpeechInputLength()) return false
         val locale = Locale.forLanguageTag(languageTag)
         if (!hasLanguage(locale)) return false
-        tts?.language = locale
-        tts?.setSpeechRate(1.0f)
+        applyVoice(locale, VoiceSettings.voiceName(context), VoiceSettings.rate(context), VoiceSettings.pitch(context))
         val id = "clause-" + UUID.randomUUID().toString()
-        synchronized(clauseCallbacks) { clauseCallbacks[id] = onDone }
+        // The waiter is told after the breath, not at the clause's last sound, so listening
+        // resumes after the pause. Registered before speaking, so a fast finish cannot slip past.
+        val silenceId = if (pauseAfterMs > 0) "pause-" + UUID.randomUUID().toString() else null
+        synchronized(clauseCallbacks) { clauseCallbacks[silenceId ?: id] = onDone }
         pauseWhileItSpeaks()   // before the first sound, as in say()
         if (tts?.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
-            synchronized(clauseCallbacks) { clauseCallbacks.remove(id) }
+            synchronized(clauseCallbacks) { clauseCallbacks.remove(silenceId ?: id) }
             return false
         }
+        if (silenceId != null &&
+            tts?.playSilentUtterance(pauseAfterMs, TextToSpeech.QUEUE_ADD, silenceId) != TextToSpeech.SUCCESS) {
+            // The silence was refused: the clause itself carries the waiter instead. It may
+            // already have finished, in which case its end was missed; tell the waiter now.
+            val moved = synchronized(clauseCallbacks) {
+                if (clauseCallbacks.remove(silenceId) != null) { clauseCallbacks[id] = onDone; true } else false
+            }
+            if (!moved || tts?.isSpeaking != true) clauseDone(id)
+        }
         return true
+    }
+
+    /** Conversation mode's try-it button: one short line in the settings being edited, replacing any speech. */
+    fun speakPreview(text: String, voiceName: String?, rate: Float, pitch: Float): Boolean {
+        if (!speechReady || text.isBlank()) return false
+        if (!hasLanguage(Locale.JAPANESE)) return false
+        applyVoice(Locale.JAPANESE, voiceName, rate, pitch)
+        clausesDropped()   // the flush below discards them; their waiters must not hang
+        pauseWhileItSpeaks()
+        return tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "preview-" + UUID.randomUUID().toString()) == TextToSpeech.SUCCESS
     }
 
     /** One queued clause ended, one way or another: its waiter is told, once. */
