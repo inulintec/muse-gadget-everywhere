@@ -108,6 +108,7 @@
         <activity android:name=".ReportActivity" android:exported="false" />
         <activity android:name=".DisplayActivity" android:exported="false" android:launchMode="singleTop" />
         <activity android:name=".CallActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".ConversationActivity" android:exported="false" android:launchMode="singleTop" />
         <activity android:name=".VoiceActivity" android:exported="false" android:windowSoftInputMode="stateHidden" />
         <activity android:name=".CameraActivity" android:exported="false" />
         <service

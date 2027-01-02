@@ -456,6 +456,31 @@
     <string name="chat_voice_mic_failed">無法啟動麥克風。</string>
     <string name="chat_call_needs_mic">通話、語音訊息和 Hey Muse 都需要麥克風。在電視上，請插入 USB 或有線耳機麥克風。</string>
 
+    <!-- Conversation mode -->
+    <string name="chat_conversation">與 Muse 對話</string>
+    <string name="conversation_title">對話</string>
+    <string name="conversation_help">按一次「開始對話」，然後自然地說話即可。每次你說完，Muse 會在幾秒後用自己的話回答並朗讀出來。螢幕關閉也會繼續；可在此處或從通知結束。連接了藍牙耳機時會使用它的麥克風。</string>
+    <string name="conversation_start">開始對話</string>
+    <string name="conversation_end">結束對話</string>
+    <string name="conversation_idle">尚未開始對話。</string>
+    <string name="conversation_listening">正在聆聽…</string>
+    <string name="conversation_thinking">Muse 正在思考…</string>
+    <string name="conversation_speaking">Muse 正在說話…</string>
+    <string name="conversation_bluetooth_mic">正在使用藍牙耳機的麥克風。</string>
+    <string name="conversation_phone_mic">正在使用這支手機的麥克風。</string>
+    <string name="conversation_needs_service">請先啟動小工具服務，並等它連接完成。</string>
+    <string name="conversation_call_busy">通話進行中；結束後才能開始對話。</string>
+    <string name="conversation_no_reply">沒有收到回覆；正在重新聆聽。</string>
+    <string name="conversation_no_speech">這支手機沒有朗讀語音，回覆只會以文字顯示。</string>
+    <string name="conversation_voice_title">說話聲音</string>
+    <string name="conversation_voice_default">預設聲音</string>
+    <string name="conversation_voice_unavailable">小工具服務連接後會顯示聲音清單。</string>
+    <string name="conversation_voice_rate">速度 %1$s</string>
+    <string name="conversation_voice_pitch">音高 %1$s</string>
+    <string name="conversation_voice_preview">試聽這個聲音</string>
+    <string name="conversation_voice_preview_text">你好，我在你身邊。今天慢慢聊，好嗎？</string>
+    <string name="notif_conversation">正在與 Muse 對話。麥克風已開啟。</string>
+
     <!-- CallActivity -->
     <string name="call_title_a">撥給</string>
     <string name="call_title_b">Muse</string>

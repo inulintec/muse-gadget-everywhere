@@ -597,6 +597,34 @@
     <string name="chat_voice_permission">Voice notes need microphone permission.</string>
     <string name="chat_voice_mic_failed">Couldn\'t start the microphone.</string>
     <string name="chat_call_needs_mic">Calls, voice notes and Hey Muse need a microphone. On a TV, plug in a USB or wired headset.</string>
+
+    <!-- Conversation mode: tap once, then ordinary conversation; replies are read aloud. -->
+    <!-- short: button label -->
+    <string name="chat_conversation">Conversation with Muse</string>
+    <string name="conversation_title">Conversation</string>
+    <string name="conversation_help">Tap Start once, then just talk. Each time you finish speaking, Muse answers in her own words a few seconds later, read aloud. It keeps going with the screen off; end it here or from the notification. A connected Bluetooth headset\'s microphone is used when there is one.</string>
+    <!-- short: button label -->
+    <string name="conversation_start">Start conversation</string>
+    <!-- short: button label -->
+    <string name="conversation_end">End conversation</string>
+    <string name="conversation_idle">Not in a conversation.</string>
+    <string name="conversation_listening">Listening…</string>
+    <string name="conversation_thinking">Muse is thinking…</string>
+    <string name="conversation_speaking">Muse is speaking…</string>
+    <string name="conversation_bluetooth_mic">Using the Bluetooth headset microphone.</string>
+    <string name="conversation_phone_mic">Using this phone\'s microphone.</string>
+    <string name="conversation_needs_service">Start the gadget service first, and wait until it is connected.</string>
+    <string name="conversation_call_busy">A call is going on; conversation waits until it ends.</string>
+    <string name="conversation_no_reply">No reply came; listening again.</string>
+    <string name="conversation_no_speech">No speech voice on this phone, so replies are shown as text only.</string>
+    <string name="conversation_voice_title">Speaking voice</string>
+    <string name="conversation_voice_default">Default voice</string>
+    <string name="conversation_voice_unavailable">Voices appear once the gadget service is connected.</string>
+    <string name="conversation_voice_rate">Speed %1$s</string>
+    <string name="conversation_voice_pitch">Pitch %1$s</string>
+    <string name="conversation_voice_preview">Try this voice</string>
+    <string name="conversation_voice_preview_text">Hello, I am here beside you. Shall we talk slowly today?</string>
+    <string name="notif_conversation">In a conversation with Muse. The microphone is on.</string>
     <!-- CallActivity: a voice or video call. The first half of the two-colour title; call_title_b follows, after
          a space (none where Chinese or Japanese is on both sides). -->
     <string name="call_title_a">Call</string>

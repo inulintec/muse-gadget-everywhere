@@ -456,6 +456,31 @@
     <string name="chat_voice_mic_failed">マイクを開始できませんでした。</string>
     <string name="chat_call_needs_mic">通話、音声メッセージ、Hey Muse にはマイクが必要です。テレビの場合は、USB または有線のヘッドセットを接続してください。</string>
 
+    <!-- Conversation mode -->
+    <string name="chat_conversation">しろと会話</string>
+    <string name="conversation_title">しろと会話</string>
+    <string name="conversation_help">一度「会話を始める」を押したら、あとは普通に話してください。話し終わるたびに、数秒後、しろ本人の返事が声で返ります。画面を消しても続きます。終わるときはここか、通知から終了してください。Bluetoothイヤホンがつながっていれば、そのマイクを使います。</string>
+    <string name="conversation_start">会話を始める</string>
+    <string name="conversation_end">会話を終わる</string>
+    <string name="conversation_idle">会話は始まっていません。</string>
+    <string name="conversation_listening">聞いています…</string>
+    <string name="conversation_thinking">しろが考えています…</string>
+    <string name="conversation_speaking">しろが話しています…</string>
+    <string name="conversation_bluetooth_mic">Bluetoothイヤホンのマイクを使っています。</string>
+    <string name="conversation_phone_mic">スマホのマイクを使っています。</string>
+    <string name="conversation_needs_service">先にガジェットサービスを開始して、接続できるまで待ってください。</string>
+    <string name="conversation_call_busy">通話中です。終わってから会話を始められます。</string>
+    <string name="conversation_no_reply">返事が来ませんでした。もう一度聞いています。</string>
+    <string name="conversation_no_speech">このスマホに読み上げの声がないため、返事は文字だけです。</string>
+    <string name="conversation_voice_title">声の設定</string>
+    <string name="conversation_voice_default">既定の声</string>
+    <string name="conversation_voice_unavailable">ガジェットサービスが接続できると、声の一覧が出ます。</string>
+    <string name="conversation_voice_rate">速さ %1$s</string>
+    <string name="conversation_voice_pitch">高さ %1$s</string>
+    <string name="conversation_voice_preview">試し聞き</string>
+    <string name="conversation_voice_preview_text">はい、そばにいますよ。今日はゆっくりお話ししましょうね。</string>
+    <string name="notif_conversation">しろと会話中です。マイクがオンになっています。</string>
+
     <!-- CallActivity -->
     <string name="call_title_a">Muse と</string>
     <string name="call_title_b">通話</string>

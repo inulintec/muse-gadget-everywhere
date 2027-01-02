@@ -79,6 +79,8 @@ object WakeWord {
     /** A call the user started ([CallSession]). */
     const val CALL = "call"
     const val VOICE_NOTE = "voice_note"
+    /** Conversation mode ([ConversationSession]): it holds the microphone for the whole conversation. */
+    const val CONVERSATION = "conversation"
     /** The speech screen the chat page opens, and this app's own ([VoiceActivity]): each ends only its own pause. */
     const val DICTATION = "dictation"
     const val SPEECH_SCREEN = "speech_screen"
